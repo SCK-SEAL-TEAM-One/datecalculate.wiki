@@ -36,9 +36,9 @@
 
 ## วิธีเซ็ต Configuration ของ Gateway
 
-1. เข้าไปยังที่อยู่ project ของ banking agent platform
+1. เข้าไปยังที่อยู่ project ของ gateway
 ```sh
-$   cd banking-agent-platform
+$   cd datecal
 ```
 
 2. สร้างโฟลเดอร์ configs
@@ -64,7 +64,7 @@ port: 3000
 expire_time: 5
 ```
 
-### คำอธิบาย configuration ของ banking agent platform
+### คำอธิบาย configuration ของ datecal
 
 | Type | Name | Default Value | Description |
 | ---- | ---- | ------------- | ----------- |
@@ -74,18 +74,18 @@ expire_time: 5
 
 6. กด ctrl+c เพื่อออกจากการเพิ่ม config เข้าไป
 
-7. ย้ายออกไปยังโฟลเดอร์ชื่อ banking agent platform
+7. ย้ายออกไปยังโฟลเดอร์ชื่อ datecal
 ```sh
 $   cd ..
 ```
 
 ## ขั้นตอนการทดสอบ
 
-****หากไม่ทำขั้นตอนเซ็ต Configuration มาก่อน จะรัน Banking Agent Platform ไม่ได้**
+****หากไม่ทำขั้นตอนเซ็ต Configuration มาก่อน จะรัน datecal ไม่ได้**
 
-1. เข้าไปยังที่อยู่ project ของ banking agent platform
+1. เข้าไปยังที่อยู่ project ของ datecal
 ```sh
-$   cd banking agent platform
+$   cd datecal
 ```
 
 2. รัน docker compose ภายในเครื่อง local เพื่อสร้าง container สำหรับจำลอง mongodb
@@ -93,12 +93,12 @@ $   cd banking agent platform
 $   docker-compose -f script/docker-compose.backing-service.yml up -d
 ```
 
-3. รัน seed ข้อมูลที่ต้องใช้ เข้าไปใน container ชื่อ insurance-gateway-mongo ภายในเครื่อง local
+3. รัน seed ข้อมูลที่ต้องใช้ เข้าไปใน container ชื่อ gateway-mongo ภายในเครื่อง local
 ```sh
-$   docker exec -it banking-agent-mongo mongo mongodb://localhost:27017/banking_agent /tmp/init-seed.js
+$   docker exec -it datecal-mongo mongo mongodb://localhost:27017/datecal /tmp/init-seed.js
 ```
 
-4. ย้ายเข้าไปยังโฟลเดอร์ชื่อ src เพื่อ build banking agent
+4. ย้ายเข้าไปยังโฟลเดอร์ชื่อ src เพื่อ build datecal
 ```sh
 $   cd src
 ```
@@ -108,24 +108,24 @@ $   cd src
 $   go test -cover ./...
 ```
 
-6. **(ถ้ารันการทดสอบผ่าน)** build banking agent เป็น binary file ชื่อ banking_agent
+6. **(ถ้ารันการทดสอบผ่าน)** build datecal เป็น binary file ชื่อ datecal
 ```sh
-$   go build cmd/bankingagent/main.go
+$   go build cmd/datecal/main.go
 ```
 
-7. รัน binary file ชื่อ insurance_gateway เป็น Background Process
+7. รัน binary file ชื่อ datecal เป็น Background Process
 ```sh
-$   ./banking_agent &
+$   ./datecal &
 ```
 
-8. ย้ายเข้าไปยังโฟลเดอร์ชื่อ atdd/api เพื่อรัน acceptance test ของ banking_agent
+8. ย้ายเข้าไปยังโฟลเดอร์ชื่อ atdd/api เพื่อรัน acceptance test ของ datecal
 ```sh
 $   cd ../atdd/api
 ```
 
 9. รัน acceptance test ทั้งหมดด้วย newman โดยใช้ environment ของ local_environment
 ```sh
-$   newman run atdd/api/banking_agent_collection.json -e atdd/api/environment/local_environment.json -d atdd/api/data/deposit-success.json
+$   newman run atdd/api/gateway_collection.json -e atdd/api/environment/local_environment.json -d atdd/api/data/data-success.json
 ```
 
 10. ปิด Process ที่รันอยู่ที่ background process ที่พึ่งเปิดไปล่าสุด โดย $! จะคืนค่ากลับมาเป็น PID ของ Process
@@ -133,22 +133,22 @@ $   newman run atdd/api/banking_agent_collection.json -e atdd/api/environment/lo
 $   kill $!
 ```
 
-11. ย้ายออกไปยังโฟลเดอร์ชื่อ banking-agent
+11. ย้ายออกไปยังโฟลเดอร์ชื่อ datecal
 ```sh
 $   cd ../..
 ```
 
-12. ย้ายเข้าไปยังโฟลเดอร์ชื่อ src เพื่อลบ banking-agent binary
+12. ย้ายเข้าไปยังโฟลเดอร์ชื่อ src เพื่อลบ datecal binary
 ```sh
 $   cd src
 ```
 
-13. ลบ binary file ของ banking-agent
+13. ลบ binary file ของ datecal
 ```sh
-$   rm banking_agent
+$   rm datecal
 ```
 
-14. รัน docker compose ภายในเครื่อง local เพื่อหยุดและลบ container ที่ใช้จำลอง mongodb, tippaya, and esb service
+14. รัน docker compose ภายในเครื่อง local เพื่อหยุดและลบ container ที่ใช้จำลอง mongodb
 ```sh
 $   docker-compose -f docker-compose.backing-service.yml down
 ```
